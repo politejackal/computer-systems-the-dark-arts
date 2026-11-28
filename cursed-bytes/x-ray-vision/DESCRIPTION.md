@@ -49,7 +49,7 @@ So, to find the byte at offset 0x12, go to the line starting at 0x10 and count f
 
 **Now the challenge!**
 
-Run `/challenge/run`. The program creates a file and tells you where it is. Somewhere inside it is the text `SECRET`:, followed by 4 hidden bytes. Those 4 bytes are non-printable, so if you try to cat the file, you will just see trash!
+Run `/challenge/run`. The program creates a file and tells you where it is. Somewhere inside it is the text `SECRET:`, followed by 4 hidden bytes. Those 4 bytes are non-printable, so if you try to cat the file, you will just see trash!
 
-Use xxd on the file, find `SECRET`: in the ASCII column, and read the 4 bytes that come right after it in hex. Then type those 4 bytes into the program, like 0xa1 0xb2 0xc3 0xd4.
+Use xxd on the file, find `SECRET:` in the ASCII column, and read the 4 bytes that come right after it in hex. Then type those 4 bytes into the program, like 0xa1 0xb2 0xc3 0xd4.
 Solve both parts and the flag is yours!
