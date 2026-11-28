@@ -1,0 +1,3 @@
+If I go and write 101 on a board, you won't know what the heck it means. It could mean 5 in binary, 101 in decimal, or 257 in hex. That's because nothing has meaning on its own, unless we give it. I could draw a random shape and call it the digit after 9, and that's exactly what hex does with A! It's all just about the meaning we give to things. It's the same thing with bytes, or a whole file. They have no meaning on their own. They are just a bunch of ones and zeroes at the end of the day. That's an important thing you should know!
+
+Now we have an interesting challenge for you. Run `/challenge/run` and you can see for yourself!
