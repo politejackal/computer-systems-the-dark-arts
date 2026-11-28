@@ -2,7 +2,7 @@ Every file is just a bunch of switches. And by a bunch, I mean sometimes billion
 
 Text files and binary files are the same thing: just a bunch of zeroes and ones. It's all about how we see the bytes. Take a program you compiled, for example. Before compiling, we saw it as just a bunch of ASCII characters, which you just learnt about! After compiling, we see its bytes mostly as instructions the CPU has to execute.
 
-## Why isn't `cat` enough?
+Why isn't `cat` enough?
 
 Well, if you just `cat` the compiled file, `cat` sends all its bytes to your terminal, and the terminal tries to show every byte as an ASCII character. So it messes everything up, and you will end up seeing trash. The executable instructions are not meant to be printed, because they are meant to be seen in a different way. So catting it will just try to print them, and everything will be messed up. Sometimes it can even mess up your terminal itself! If that happens, just type `reset` and press Enter.
 
