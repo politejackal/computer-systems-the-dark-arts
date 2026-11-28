@@ -9,6 +9,7 @@ DIRECTORY = "/tmp/x-ray-vision"
 HIDDEN = os.path.join(DIRECTORY, "hidden")
 OFFSET = os.path.join(DIRECTORY, "offset")
 ANSWER = os.path.join(DIRECTORY, ".offset")
+PROGRESS = os.path.join(DIRECTORY, ".progress")
 
 
 def read(prompt):
@@ -40,6 +41,7 @@ def generate():
     write(HIDDEN, junk(before) + b"SECRET:" + secret + junk(total - before - 11), 0o644)
     write(OFFSET, bytes(random.randint(0x00, 0xFF) for _ in range(256)), 0o644)
     write(ANSWER, str(random.randint(0x10, 0xFF)).encode(), 0o600)
+    write(PROGRESS, b"0", 0o600)
 
 
 def load():
@@ -50,7 +52,8 @@ def load():
     offset = int(open(ANSWER).read())
     if len(secret) != 4 or not 0 <= offset < len(data):
         raise ValueError
-    return secret, data, offset
+    progress = int(open(PROGRESS).read())
+    return secret, data, offset, progress
 
 
 try:
@@ -65,14 +68,19 @@ if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid():
 os.chmod(DIRECTORY, 0o755)
 
 try:
-    secret, data, offset = load()
+    secret, data, offset, progress = load()
 except (OSError, ValueError):
     generate()
-    secret, data, offset = load()
+    secret, data, offset, progress = load()
 
-print(f"Look inside {HIDDEN}")
-while clean_hex(read("The 4 bytes after SECRET: in hex: ")) != secret.hex():
-    print("Wrong. Try again.")
+if progress < 1:
+    print(f"Look inside {HIDDEN}")
+    while clean_hex(read("The 4 bytes after SECRET: in hex: ")) != secret.hex():
+        print("Wrong. Try again.")
+    write(PROGRESS, b"1", 0o600)
+    print("Part 1 solved! Your progress is saved.")
+else:
+    print("Part 1 already solved. On to part 2!")
 
 print(f"Look inside {OFFSET}")
 while clean_hex(read(f"The byte at offset 0x{offset:02x} in hex: ")) != f"{data[offset]:02x}":
