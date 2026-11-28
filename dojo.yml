@@ -18,6 +18,8 @@ modules:
         name: "Lost in Translation"
       - id: x-ray-vision
         name: "X-Ray Vision"
+      - id: many-faces
+        name: "Many Faces"
   - id: summoning-ritual
     name: "The Summoning Ritual: Compilation"
   - id: bare-metal
