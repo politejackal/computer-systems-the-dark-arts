@@ -1,0 +1,51 @@
+#!/usr/bin/exec-suid -- /usr/bin/python3 -I
+
+import os
+import random
+import sys
+import tempfile
+
+
+def read(prompt):
+    try:
+        return input(prompt).strip()
+    except EOFError:
+        sys.exit(1)
+
+
+def clean_hex(answer):
+    answer = answer.lower().replace("0x", "").replace("\\x", "")
+    return "".join(answer.split())
+
+
+def junk(length):
+    return bytes(random.choice(list(range(0x01, 0x09)) + list(range(0x80, 0x100))) for _ in range(length))
+
+
+directory = tempfile.mkdtemp(prefix="x-ray-")
+os.chmod(directory, 0o755)
+
+secret = bytes(random.randint(0x80, 0xFF) for _ in range(4))
+hidden = os.path.join(directory, "hidden")
+with open(hidden, "wb") as f:
+    before = 16 * random.randint(1, 6) + random.randint(0, 5)
+    total = random.randint(max(100, before + 27), 200)
+    f.write(junk(before) + b"SECRET:" + secret + junk(total - before - 11))
+os.chmod(hidden, 0o644)
+
+print(f"Look inside {hidden}")
+while clean_hex(read("The 4 bytes after SECRET: in hex: ")) != secret.hex():
+    print("Wrong. Try again.")
+
+data = bytes(random.randint(0x00, 0xFF) for _ in range(256))
+offset = random.randint(0x10, 0xFF)
+target = os.path.join(directory, "offset")
+with open(target, "wb") as f:
+    f.write(data)
+os.chmod(target, 0o644)
+
+print(f"Look inside {target}")
+while clean_hex(read(f"The byte at offset 0x{offset:02x} in hex: ")) != f"{data[offset]:02x}":
+    print("Wrong. Try again.")
+
+print(open("/flag").read().strip())
