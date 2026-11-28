@@ -2,8 +2,13 @@
 
 import os
 import random
+import stat
 import sys
-import tempfile
+
+DIRECTORY = "/tmp/x-ray-vision"
+HIDDEN = os.path.join(DIRECTORY, "hidden")
+OFFSET = os.path.join(DIRECTORY, "offset")
+ANSWER = os.path.join(DIRECTORY, ".offset")
 
 
 def read(prompt):
@@ -22,29 +27,54 @@ def junk(length):
     return bytes(random.choice(list(range(0x01, 0x09)) + list(range(0x80, 0x100))) for _ in range(length))
 
 
-directory = tempfile.mkdtemp(prefix="x-ray-")
-os.chmod(directory, 0o755)
+def write(path, data, mode):
+    with open(path, "wb") as f:
+        f.write(data)
+    os.chmod(path, mode)
 
-secret = bytes(random.randint(0x80, 0xFF) for _ in range(4))
-hidden = os.path.join(directory, "hidden")
-with open(hidden, "wb") as f:
+
+def generate():
+    secret = bytes(random.randint(0x80, 0xFF) for _ in range(4))
     before = 16 * random.randint(1, 6) + random.randint(0, 5)
     total = random.randint(max(100, before + 27), 200)
-    f.write(junk(before) + b"SECRET:" + secret + junk(total - before - 11))
-os.chmod(hidden, 0o644)
+    write(HIDDEN, junk(before) + b"SECRET:" + secret + junk(total - before - 11), 0o644)
+    write(OFFSET, bytes(random.randint(0x00, 0xFF) for _ in range(256)), 0o644)
+    write(ANSWER, str(random.randint(0x10, 0xFF)).encode(), 0o600)
 
-print(f"Look inside {hidden}")
+
+def load():
+    hidden = open(HIDDEN, "rb").read()
+    start = hidden.index(b"SECRET:") + 7
+    secret = hidden[start:start + 4]
+    data = open(OFFSET, "rb").read()
+    offset = int(open(ANSWER).read())
+    if len(secret) != 4 or not 0 <= offset < len(data):
+        raise ValueError
+    return secret, data, offset
+
+
+try:
+    os.mkdir(DIRECTORY)
+except FileExistsError:
+    pass
+
+info = os.lstat(DIRECTORY)
+if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid():
+    print(f"{DIRECTORY} was not created by this challenge. Delete it and run the challenge again.")
+    sys.exit(1)
+os.chmod(DIRECTORY, 0o755)
+
+try:
+    secret, data, offset = load()
+except (OSError, ValueError):
+    generate()
+    secret, data, offset = load()
+
+print(f"Look inside {HIDDEN}")
 while clean_hex(read("The 4 bytes after SECRET: in hex: ")) != secret.hex():
     print("Wrong. Try again.")
 
-data = bytes(random.randint(0x00, 0xFF) for _ in range(256))
-offset = random.randint(0x10, 0xFF)
-target = os.path.join(directory, "offset")
-with open(target, "wb") as f:
-    f.write(data)
-os.chmod(target, 0o644)
-
-print(f"Look inside {target}")
+print(f"Look inside {OFFSET}")
 while clean_hex(read(f"The byte at offset 0x{offset:02x} in hex: ")) != f"{data[offset]:02x}":
     print("Wrong. Try again.")
 
