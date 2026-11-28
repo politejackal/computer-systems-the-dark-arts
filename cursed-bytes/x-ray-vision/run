@@ -2,14 +2,14 @@
 
 import os
 import random
+import signal
 import stat
 import sys
 
+signal.signal(signal.SIGINT, lambda *_: sys.exit(print()))
+
 DIRECTORY = "/tmp/x-ray-vision"
 HIDDEN = os.path.join(DIRECTORY, "hidden")
-OFFSET = os.path.join(DIRECTORY, "offset")
-ANSWER = os.path.join(DIRECTORY, ".offset")
-PROGRESS = os.path.join(DIRECTORY, ".progress")
 
 
 def read(prompt):
@@ -28,32 +28,22 @@ def junk(length):
     return bytes(random.choice(list(range(0x01, 0x09)) + list(range(0x80, 0x100))) for _ in range(length))
 
 
-def write(path, data, mode):
-    with open(path, "wb") as f:
-        f.write(data)
-    os.chmod(path, mode)
-
-
 def generate():
     secret = bytes(random.randint(0x80, 0xFF) for _ in range(4))
     before = 16 * random.randint(1, 6) + random.randint(0, 5)
     total = random.randint(max(100, before + 27), 200)
-    write(HIDDEN, junk(before) + b"SECRET:" + secret + junk(total - before - 11), 0o644)
-    write(OFFSET, bytes(random.randint(0x00, 0xFF) for _ in range(256)), 0o644)
-    write(ANSWER, str(random.randint(0x10, 0xFF)).encode(), 0o600)
-    write(PROGRESS, b"0", 0o600)
+    with open(HIDDEN, "wb") as f:
+        f.write(junk(before) + b"SECRET:" + secret + junk(total - before - 11))
+    os.chmod(HIDDEN, 0o644)
 
 
 def load():
     hidden = open(HIDDEN, "rb").read()
     start = hidden.index(b"SECRET:") + 7
     secret = hidden[start:start + 4]
-    data = open(OFFSET, "rb").read()
-    offset = int(open(ANSWER).read())
-    if len(secret) != 4 or not 0 <= offset < len(data):
+    if len(secret) != 4:
         raise ValueError
-    progress = int(open(PROGRESS).read())
-    return secret, data, offset, progress
+    return secret
 
 
 try:
@@ -68,22 +58,13 @@ if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid():
 os.chmod(DIRECTORY, 0o755)
 
 try:
-    secret, data, offset, progress = load()
+    secret = load()
 except (OSError, ValueError):
     generate()
-    secret, data, offset, progress = load()
+    secret = load()
 
-if progress < 1:
-    print(f"Look inside {HIDDEN}")
-    while clean_hex(read("The 4 bytes after SECRET: in hex: ")) != secret.hex():
-        print("Wrong. Try again.")
-    write(PROGRESS, b"1", 0o600)
-    print("Part 1 solved! Your progress is saved.")
-else:
-    print("Part 1 already solved. On to part 2!")
-
-print(f"Look inside {OFFSET}")
-while clean_hex(read(f"The byte at offset 0x{offset:02x} in hex: ")) != f"{data[offset]:02x}":
+print(f"Look inside {HIDDEN}")
+while clean_hex(read("The 4 bytes after SECRET: in hex: ")) != secret.hex():
     print("Wrong. Try again.")
 
 print(open("/flag").read().strip())
