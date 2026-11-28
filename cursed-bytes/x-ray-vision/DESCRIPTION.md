@@ -49,17 +49,15 @@ So, to find the byte at offset 0x12, go to the line starting at 0x10 and count f
 
 **Now the challenge!**
 
-Now the challenge!
-
 Run /challenge/run. It has 2 parts.
 
-Part 1: Hidden in plain sight
+**Part 1: Hidden secret**
 
 The program creates a file and tells you where it is. Somewhere inside it is the text SECRET:, followed by 4 hidden bytes. Those 4 bytes are non-printable, so if you try to cat the file, you will just see trash!
 
 Use xxd on the file, find SECRET: in the ASCII column, and read the 4 bytes that come right after it in hex. Then type those 4 bytes into the program, like 0xa1 0xb2 0xc3 0xd4.
 
-Part 2: At the offset
+**Part 2: At an offset**
 
 The program creates another file and asks you for the byte at a certain offset, for example 0x37. Use xxd again, find the line where that offset is, count to the right byte, and type it in hex, like 0x4f.
 
