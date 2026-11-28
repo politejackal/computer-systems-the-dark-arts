@@ -24,7 +24,7 @@ def is_decimal(answer, value):
     return answer.isdigit() and int(answer) == value
 
 
-word = random.choice(["Hack", "Root", "Byte", "Bits", "Code", "Flag", "Heap", "Leak", "Pwn!", "Hex!"])
+word = random.choice(["Hack", "Devil", "Cursed", "Hex!"])
 ask(f"Read {' '.join(f'{ord(c):02x}' for c in word)} as ASCII: ", lambda answer: answer == word)
 
 number = random.randint(0x10, 0xFF)
