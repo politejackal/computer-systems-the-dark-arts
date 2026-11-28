@@ -20,8 +20,8 @@ modules:
         name: "X-Ray Vision"
       - id: many-faces
         name: "Many Faces"
-  - id: summoning-ritual
-    name: "The Summoning Ritual: Compilation"
+  - id: summoning-jutsu
+    name: "The Summoning Jutsu: Compilation"
   - id: bare-metal
     name: "Bare Metal: The CPU"
   - id: the-throne
