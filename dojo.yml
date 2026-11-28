@@ -16,6 +16,8 @@ modules:
         name: "Hexed"
       - id: lost-in-translation
         name: "Lost in Translation"
+      - id: x-ray-vision
+        name: "X-Ray Vision"
   - id: summoning-ritual
     name: "The Summoning Ritual: Compilation"
   - id: bare-metal
