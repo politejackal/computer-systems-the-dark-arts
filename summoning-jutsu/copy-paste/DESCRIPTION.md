@@ -46,5 +46,5 @@ hacker@dojo:~$ /challenge/run yourfile.c
 
 Behind the scenes, it simply runs `gcc -E yourfile.c` for you, as root, and prints the output on your terminal.
 
-Remember what `#include` does? Write a `.c` file that makes the preprocessor paste `/flag` into your program, and the flag will show up in the output!
+Remember what #include does? Write a .c file that makes the preprocessor paste /flag into your program, and the flag will show up in the output, because the preprocessor prints out your whole program, including everything it pasted in!
 Hint: `#include` doesn't only work with `< >`. You can also give it the full path of a file in quotes, like `#include "/some/file"`.
