@@ -1,0 +1,57 @@
+#!/usr/bin/exec-suid -- /usr/bin/python3 -I
+
+import os
+import resource
+import signal
+import stat
+import subprocess
+import sys
+
+signal.signal(signal.SIGINT, lambda *_: sys.exit(print()))
+
+if len(sys.argv) != 2:
+    print(f"Usage: {sys.argv[0]} <file.c>")
+    sys.exit(1)
+
+path = os.path.realpath(sys.argv[1])
+
+if not path.endswith(".c"):
+    print("Give me a .c file.")
+    sys.exit(1)
+
+try:
+    info = os.stat(path)
+except OSError:
+    print(f"Can't find {sys.argv[1]}.")
+    sys.exit(1)
+
+if not stat.S_ISREG(info.st_mode):
+    print("Give me a regular .c file.")
+    sys.exit(1)
+
+os.setreuid(os.geteuid(), os.geteuid())
+
+def limit():
+    os.setsid()
+    resource.setrlimit(resource.RLIMIT_AS, (512 * 1024 * 1024, 512 * 1024 * 1024))
+
+
+print(f"Running the preprocessor on {path}...\n", flush=True)
+process = subprocess.Popen(
+    ["/usr/bin/gcc", "-E", path],
+    stdin=subprocess.DEVNULL,
+    stdout=subprocess.PIPE,
+    stderr=subprocess.PIPE,
+    env={"PATH": "/usr/bin:/bin"},
+    preexec_fn=limit,
+)
+try:
+    stdout, stderr = process.communicate(timeout=5)
+except subprocess.TimeoutExpired:
+    os.killpg(process.pid, signal.SIGKILL)
+    process.communicate()
+    print("The preprocessor took too long.")
+    sys.exit(1)
+
+sys.stdout.write(stdout.decode(errors="replace"))
+sys.stderr.write(stderr.decode(errors="replace"))
