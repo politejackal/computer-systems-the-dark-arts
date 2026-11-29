@@ -23,6 +23,8 @@ modules:
   - id: summoning-jutsu
     name: "The Summoning Jutsu: Compilation"
     description: |
+      Good job making it this far! This module teaches you exactly what your C file goes through when you compile it, step by step, from the code you write to the program you run.
+
       Throughout this module, we will use this `hello.c`:
 
       ```c
