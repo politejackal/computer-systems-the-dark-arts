@@ -34,7 +34,7 @@ extern int printf (const char *__restrict __format, ...);
 
 But notice, this only tells the compiler about `printf`. The actual code of `printf` is not here! It gets added later, in the linking step.
 
-`hello.i` will still have some `#` lines, but you don't need to know why for now!
+Don't get confused! `hello.i` will still have some lines starting with `#`, but they are just there so that the compiler can point to the right file and line number when we make some mistake!
 
 Challenge time!
 
@@ -43,6 +43,8 @@ The flag is in `/flag`, but you can't read it, only root can! Luckily, `/challen
 ```
 hacker@dojo:~$ /challenge/run yourfile.c
 ```
+
+Behind the scenes, it simply runs `gcc -E yourfile.c` for you, as root, and prints the output on your terminal.
 
 Remember what `#include` does? Write a `.c` file that makes the preprocessor paste `/flag` into your program, and the flag will show up in the output!
 Hint: `#include` doesn't only work with `< >`. You can also give it the full path of a file in quotes, like `#include "/some/file"`.
