@@ -10,7 +10,6 @@ QUESTIONS = [
     ("Which file contains the assembly code? ", ["hello.s"]),
     ("Which program turns hello.s into hello.o? ", ["as", "assembler", "the assembler"]),
     ("Which is the first file in the pipeline that is not readable text? ", ["hello.o"]),
-    ("Which gcc argument keeps all the intermediate files? ", ["-save-temps", "--save-temps"]),
 ]
 
 
