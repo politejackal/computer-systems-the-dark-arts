@@ -22,6 +22,18 @@ modules:
         name: "Many Faces"
   - id: summoning-jutsu
     name: "The Summoning Jutsu: Compilation"
+    description: |
+      Throughout this module, we will use this `hello.c`:
+
+      ```c
+      #include <stdio.h>
+
+      int main(void)
+      {
+          printf("Hello!\n");
+          return 0;
+      }
+      ```
     challenges:
       - id: from-words-to-spells
         name: "From Words to Spells"
