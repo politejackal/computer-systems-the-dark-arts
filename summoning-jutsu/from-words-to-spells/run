@@ -1,0 +1,28 @@
+#!/usr/bin/exec-suid -- /usr/bin/python3 -I
+
+import signal
+import sys
+
+signal.signal(signal.SIGINT, lambda *_: sys.exit(print()))
+
+QUESTIONS = [
+    ("Which file does the preprocessor produce from hello.c? ", ["hello.i"]),
+    ("Which file contains the assembly code? ", ["hello.s"]),
+    ("Which program turns hello.s into hello.o? ", ["as", "assembler", "the assembler"]),
+    ("Which is the first file in the pipeline that is not readable text? ", ["hello.o"]),
+    ("Which gcc argument keeps all the intermediate files? ", ["-save-temps", "--save-temps"]),
+]
+
+
+def read(prompt):
+    try:
+        return input(prompt).strip().lower()
+    except EOFError:
+        sys.exit(1)
+
+
+for prompt, answers in QUESTIONS:
+    while read(prompt) not in answers:
+        print("Wrong. Try again.")
+
+print(open("/flag").read().strip())
