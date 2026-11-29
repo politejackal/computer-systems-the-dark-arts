@@ -22,6 +22,9 @@ modules:
         name: "Many Faces"
   - id: summoning-jutsu
     name: "The Summoning Jutsu: Compilation"
+    challenges:
+      - id: from-words-to-spells
+        name: "From Words to Spells"
   - id: bare-metal
     name: "Bare Metal: The CPU"
   - id: the-throne
