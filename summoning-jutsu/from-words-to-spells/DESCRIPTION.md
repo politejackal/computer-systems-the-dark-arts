@@ -37,4 +37,4 @@ Two things worth noticing:
 * The files stop being readable text after step 2. `hello.c`, `hello.i` and `hello.s` are readable text, but `hello.o` and `hello` are binary. This ties back to the previous module: they are all just bytes, read in a different way.
 * `hello.i` is huge. Our `hello.c` has 7 lines, but `hello.i` has about 820 lines, because `#include <stdio.h>` pasted in a whole file. This is what we will discuss in the next challenge!
 
-**Now the challenge:** run `/challenge/run` and answer a few questions about the pipeline. Not sure about an answer? Compile your own `hello.c` with `-save-temps` and look at the files! If you get something wrong, don't worry, you can try again.
+**Now the challenge:** compile your own `hello.c` with `-save-temps` and look at the files! Then run `/challenge/run` and answer a few questions about the pipeline. 
