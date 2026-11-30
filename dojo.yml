@@ -41,6 +41,8 @@ modules:
         name: "From Words to Spells"
       - id: copy-paste
         name: "Copy, Paste"
+      - id: the-transformation-jutsu
+        name: "The Transformation Jutsu"
   - id: bare-metal
     name: "Bare Metal: The CPU"
   - id: the-throne
