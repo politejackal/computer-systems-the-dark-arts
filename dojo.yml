@@ -37,12 +37,14 @@ modules:
       }
       ```
     challenges:
-      - id: from-words-to-spells
-        name: "From Words to Spells"
-      - id: copy-paste
-        name: "Copy, Paste"
+      - id: from-words-to-jutsu
+        name: "From Words to Jutsu"
+      - id: the-clone-jutsu
+        name: "The Clone Jutsu"
       - id: the-transformation-jutsu
         name: "The Transformation Jutsu"
+      - id: the-sealing-jutsu
+        name: "The Sealing Jutsu"
   - id: bare-metal
     name: "Bare Metal: The CPU"
   - id: the-throne
