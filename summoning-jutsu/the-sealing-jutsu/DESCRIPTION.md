@@ -45,4 +45,4 @@ Compile `hello.c` into an object file yourself, then hand it to the challenge:
 hacker@dojo:~$ /challenge/run hello.o
 ```
 
-If it's really the object file of `hello.c`, the challenge will ask you a few questions about its bytes. Use `objdump` to find the answers!
+If it's really the object file of `hello.c`, the challenge will ask you a question about its bytes. Use `objdump` to find the answer!
