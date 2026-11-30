@@ -1,22 +1,30 @@
 #!/usr/bin/exec-suid -- /usr/bin/python3 -I
 
 import random
+import signal
 import sys
 
-
-def wrong():
-    print("Wrong.")
-    sys.exit(1)
+signal.signal(signal.SIGINT, lambda *_: sys.exit(print()))
 
 
-def ask(prompt, base, prefix):
+def read(prompt):
     try:
-        answer = input(prompt).strip().lower()
+        return input(prompt).strip().lower()
+    except EOFError:
+        sys.exit(1)
+
+
+def ask(prompt, base, prefix, value):
+    while True:
+        answer = read(prompt)
         if answer.startswith(prefix):
             answer = answer[len(prefix):]
-        return int(answer, base)
-    except (ValueError, EOFError):
-        wrong()
+        try:
+            if int(answer, base) == value:
+                return
+        except ValueError:
+            pass
+        print("Wrong. Try again.")
 
 
 def random_value(size):
@@ -28,13 +36,11 @@ def random_value(size):
 for size in [1, 1, 2]:
     value = random_value(size)
     print(f"0b{value:0{size * 8}b}")
-    if ask("Hex: ", 16, "0x") != value:
-        wrong()
+    ask("Hex: ", 16, "0x", value)
 
 for size in [1, 1, 2]:
     value = random_value(size)
     print(f"0x{value:0{size * 2}x}")
-    if ask("Binary: ", 2, "0b") != value:
-        wrong()
+    ask("Binary: ", 2, "0b", value)
 
 print(open("/flag").read().strip())
