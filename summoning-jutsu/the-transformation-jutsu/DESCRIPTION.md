@@ -53,3 +53,5 @@ hacker@dojo:~$ /challenge/run hello.s
 ```
 
 If it's really the Intel syntax assembly of `hello.c`, the challenge will ask you one question about it. Look at your `hello.s` and answer it to get the flag!
+
+Hint: to print the text, `main` calls another function. There is only one `call` instruction in `main`, so you can easily find which function it is!
