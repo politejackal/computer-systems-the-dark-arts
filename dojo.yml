@@ -49,5 +49,8 @@ modules:
         name: "The Binding Jutsu"
   - id: bare-metal
     name: "Bare Metal: The CPU"
+    challenges:
+      - id: under-the-hood
+        name: "Under the Hood"
   - id: the-throne
     name: "The Throne: The Kernel"
