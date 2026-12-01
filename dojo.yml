@@ -45,6 +45,8 @@ modules:
         name: "The Transformation Jutsu"
       - id: the-sealing-jutsu
         name: "The Sealing Jutsu"
+      - id: the-binding-jutsu
+        name: "The Binding Jutsu"
   - id: bare-metal
     name: "Bare Metal: The CPU"
   - id: the-throne
