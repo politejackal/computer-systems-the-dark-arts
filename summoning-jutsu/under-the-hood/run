@@ -1,0 +1,27 @@
+#!/usr/bin/exec-suid -- /usr/bin/python3 -I
+
+import signal
+import sys
+
+signal.signal(signal.SIGINT, lambda *_: sys.exit(print()))
+
+QUESTIONS = [
+    ("Which part runs the instructions? ", ["cpu", "the cpu", "processor", "the processor"]),
+    ("Where does a program live while it runs? ", ["memory", "main memory", "ram", "the memory", "the main memory"]),
+    ("Where is the executable file hello stored when it's not running? ", ["disk", "the disk"]),
+    ("How many bytes is a word on x86-64? ", ["8", "8 bytes", "eight"]),
+]
+
+
+def read(prompt):
+    try:
+        return input(prompt).strip().lower()
+    except EOFError:
+        sys.exit(1)
+
+
+for prompt, answers in QUESTIONS:
+    while read(prompt) not in answers:
+        print("Wrong. Try again.")
+
+print(open("/flag").read().strip())
