@@ -1,0 +1,53 @@
+#!/usr/bin/exec-suid -- /usr/bin/python3 -I
+
+import random
+import signal
+import sys
+
+signal.signal(signal.SIGINT, lambda *_: sys.exit(print()))
+
+MAIN = [
+    (0x1149, "f3 0f 1e fa", "endbr64"),
+    (0x114D, "55", "push   rbp"),
+    (0x114E, "48 89 e5", "mov    rbp,rsp"),
+    (0x1151, "48 8d 05 ac 0e 00 00", "lea    rax,[rip+0xeac]        # 2004 <_IO_stdin_used+0x4>"),
+    (0x1158, "48 89 c7", "mov    rdi,rax"),
+    (0x115B, "e8 f0 fe ff ff", "call   1050 <puts@plt>"),
+    (0x1160, "b8 00 00 00 00", "mov    eax,0x0"),
+    (0x1165, "5d", "pop    rbp"),
+    (0x1166, "c3", "ret"),
+]
+
+
+def read(prompt):
+    try:
+        return input(prompt).strip().lower()
+    except EOFError:
+        sys.exit(1)
+
+
+def ask(prompt, value):
+    while True:
+        answer = read(prompt)
+        if answer.startswith("0x"):
+            answer = answer[2:]
+        try:
+            if int(answer, 16) == value:
+                return
+        except ValueError:
+            pass
+        print("Wrong. Try again.")
+
+
+print("0000000000001149 <main>:")
+for address, code, instruction in MAIN:
+    print(f"    {address:x}:\t{code:<21}\t{instruction}")
+print()
+
+for address, code, instruction in random.sample([line for line in MAIN if not line[2].startswith(("call", "ret"))], 3):
+    ask(f"RIP is at 0x{address:x}. What is the next RIP? ", address + len(code.split()))
+
+ask("RIP is at the call. Where does RIP go next? ", 0x1050)
+ask("When puts finishes, where does RIP go back to? ", 0x1160)
+
+print(open("/flag").read().strip())
