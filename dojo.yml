@@ -52,6 +52,8 @@ modules:
     challenges:
       - id: under-the-hood
         name: "Under the Hood"
+      - id: street-of-bytes
+        name: "Street of Bytes"
       - id: rest-in-peace
         name: "Rest in Peace"
   - id: the-throne
