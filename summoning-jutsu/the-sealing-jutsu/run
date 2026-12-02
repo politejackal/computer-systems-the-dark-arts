@@ -68,6 +68,6 @@ if b"main\x00" not in data or b"puts\x00" not in data:
 
 print("Nice, that's an object file!")
 
-ask("Which byte is the ret instruction? ", "c3")
+ask("Which byte is the call instruction? ", "e8")
 
 print(open("/flag").read().strip())

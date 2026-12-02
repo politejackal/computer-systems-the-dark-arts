@@ -5,25 +5,14 @@ award:
 description: |
   **Computer Systems** takes you deep into the machine, through C and x86-64 assembly, to the dark side of computer systems.
 
-  In this volume, you will learn how information is represented as bits, how programs are compiled, how the hardware executes them, and how the operating system manages processes, memory and files.
+  In this volume, you will learn how programs are compiled.
+
+  Before you start, finish Computing 101 and Dealing with Data in Playing With Programs.
 modules:
-  - id: cursed-bytes
-    name: "Cursed Bytes: Data Representation"
-    challenges:
-      - id: flip-the-switch
-        name: "Flip the Switch"
-      - id: hexed
-        name: "Hexed"
-      - id: lost-in-translation
-        name: "Lost in Translation"
-      - id: x-ray-vision
-        name: "X-Ray Vision"
-      - id: many-faces
-        name: "Many Faces"
   - id: summoning-jutsu
     name: "The Summoning Jutsu: Compilation"
     description: |
-      Good job making it this far! This module teaches you exactly what your C file goes through when you compile it, step by step, from the code you write to the program you run.
+      This module teaches you exactly what your C file goes through when you compile it, step by step, from the code you write to the program you run.
 
       Throughout this module, we will use this `hello.c`:
 
@@ -47,14 +36,3 @@ modules:
         name: "The Sealing Jutsu"
       - id: the-binding-jutsu
         name: "The Binding Jutsu"
-  - id: bare-metal
-    name: "Bare Metal: The Hardware"
-    challenges:
-      - id: under-the-hood
-        name: "Under the Hood"
-      - id: street-of-bytes
-        name: "Street of Bytes"
-      - id: rest-in-peace
-        name: "Rest in Peace"
-  - id: the-throne
-    name: "The Throne: The Kernel"
