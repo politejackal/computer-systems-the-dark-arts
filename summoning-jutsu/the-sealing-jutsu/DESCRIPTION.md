@@ -27,7 +27,7 @@ Notice that the labels and the lines starting with a dot from `hello.s` are gone
 
 ## The empty call
 
-Notice the line at offset `12`. The byte `e8` stands for the `call` instruction, and it's calling here because the program is calling a function from some other code, not the code you wrote. That's `puts`! But notice the 4 bytes after `e8` are filled with zeroes. This is because the code somebody else wrote is not yet linked, which is exactly what we will do in the next jutsu!
+Notice the line at offset `12`. The byte `e8` means `call`, and the 4 bytes after it are where it jumps to. It's calling here because the program is calling a function from some other code, not the code you wrote. That's `puts`! But notice the 4 bytes after `e8` are filled with zeroes. This is because the code somebody else wrote is not yet linked, which is exactly what we will do in the next jutsu!
 
 ## Show me what you've got!
 
