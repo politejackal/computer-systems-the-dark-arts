@@ -1,22 +1,37 @@
-There are 4 main parts in the computer that work together:
+No, RIP here does NOT mean Rest in Peace!
 
-* **CPU (processor):** This is the brain. It runs the instructions you saw in `hello.s` and `objdump`.
-* **Main memory (RAM):** This is where a program and its data are kept WHILE IT RUNS. It's fast, but everything in it is lost when the device shuts down or the power goes off :(
-* **I/O devices:** How the computer talks with the outside world, like the monitor, the keyboard, the mouse, and the disk, where the data of your device is stored, like your files and all. They are not stored in the CPU!
-* **Buses:** The roads that carry bytes between the CPU, the memory, and the devices.
+The CPU has a special register called the program counter (PC). This is NOT the PC we know! It holds the address of the next instruction to run. On x86-64, it's called RIP (IP stands for instruction pointer, and the R means it's a 64-bit register).
 
-## Words
+From the moment you turn your computer on, the CPU just does these three things, forever:
 
-Buses don't move one byte at a time. They move fixed-size chunks, called words. On x86-64, a word is 8 bytes (64 bits). That's what the 64 in x86-64 means, and it's also why addresses are 8 bytes long, as mentioned in Flip the Switch.
+1. Read the instruction at the address in RIP
+2. Run it
+3. Move RIP to the next instruction
 
-Careful though! In assembly, Intel uses the name "word" for just 2 bytes, and calls 8 bytes a "quad word" (`qword`). Same word, different meaning, sounds familiar? You will see this later!
+That's also how every program gets run.
 
-## Disk vs. memory
+Different instructions have different sizes, so RIP jumps forward by however many bytes the instruction takes. Here is an example from `objdump`, which also shows the bytes of each instruction and the address where that instruction is stored:
 
-`hello` sits on the disk as a file. To run, it has to be copied into memory first, because the CPU can only run instructions from memory, not the disk. We will see the full journey of running a program soon, but for now, you know the core concept!
+```
+    114e:	48 89 e5             	mov    rbp,rsp
+    1151:	48 8d 05 ac 0e 00 00 	lea    rax,[rip+0xeac]        # 2004 <_IO_stdin_used+0x4>
+```
 
-## Challenge time!
+Here you see the instruction `mov rbp,rsp` is at `0x114e` and is 3 bytes, so the next RIP is `0x114e + 3 = 0x1151`.
 
-In this module, you will find mostly boring quizzes, but bear with me, it gets interesting in the next volume!
+## Some instructions change RIP on purpose
 
-Go run `/challenge/run`.
+The next instruction in line isn't always the next one to run. Check this out:
+
+```
+    115b:	e8 f0 fe ff ff       	call   1050 <puts@plt>
+    1160:	b8 00 00 00 00       	mov    eax,0x0
+```
+
+The number right after `call` is the address it jumps to. So here, `call` sets RIP to `0x1050`, and the CPU jumps away to run `puts`. When `puts` finishes, its `ret` sets RIP back to `0x1160`, the instruction right after the `call`. That's how the program carries on after calling a function. Jumps work the same way. It's fine if you don't know what they are yet.
+
+**NOTE:** These addresses come from `objdump`, before the program runs. When it actually runs, Linux places it somewhere else in memory, so the real addresses look weirder, like `0x555555555149`. The idea and the distances between instructions stay the same.
+
+## Follow it!
+
+Run `/challenge/run`. It will show you the `main` of a different program, which calls its own function, `greet`, and ask you where RIP goes next. Count the bytes, follow the `call`, and you've got the flag!
