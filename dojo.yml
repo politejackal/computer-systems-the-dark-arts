@@ -1,11 +1,9 @@
-id: computer-systems-vol1
-name: "Computer Systems, Volume I: From Source Code to Binary"
+id: computer-systems
+name: "Computer Systems"
 award:
   emoji: 🔥
 description: |
   **Computer Systems** takes you deep into the machine, through C and x86-64 assembly, to the dark side of computer systems.
-
-  In this volume, you will learn how programs are compiled.
 
   Before you start, finish Computing 101 and Dealing with Data in Playing With Programs.
 modules:
@@ -36,3 +34,10 @@ modules:
         name: "The Sealing Jutsu"
       - id: the-binding-jutsu
         name: "The Binding Jutsu"
+  - id: size-matters
+    name: "Size Matters"
+    challenges:
+      - id: how-big-is-it
+        name: "How Big Is It?"
+      - id: limits
+        name: "Limits"
