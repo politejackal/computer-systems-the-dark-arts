@@ -25,15 +25,15 @@ modules:
       ```
     challenges:
       - id: from-words-to-jutsu
-        name: "From Words to Jutsu"
+        name: "The Pipeline"
       - id: the-clone-jutsu
-        name: "The Clone Jutsu"
+        name: "Copy, Paste"
       - id: the-transformation-jutsu
-        name: "The Transformation Jutsu"
+        name: "Trust the Assembly"
       - id: the-sealing-jutsu
-        name: "The Sealing Jutsu"
+        name: "Machine Code"
       - id: the-binding-jutsu
-        name: "The Binding Jutsu"
+        name: "Missing Pieces"
   - id: size-matters
     name: "Size Matters"
     challenges:
