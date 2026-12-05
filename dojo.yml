@@ -28,8 +28,11 @@ modules:
         name: "The Pipeline"
       - id: copy-paste
         name: "Copy, Paste"
-      - id: trust-the-assembly
-        name: "Trust the Assembly"
+      - id: assembly
+        transfer:
+          module: compilation
+          challenge: trust-the-assembly
+        name: "Assembly"
       - id: machine-code
         name: "Machine Code"
       - id: missing-pieces
