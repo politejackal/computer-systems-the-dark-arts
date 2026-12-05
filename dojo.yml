@@ -38,6 +38,6 @@ modules:
     name: "Size Matters"
     challenges:
       - id: how-big-is-it
-        name: "How Big Is It?"
+        name: "The Weighing Machine"
       - id: limits
-        name: "Limits"
+        name: "Know Your Limits"
