@@ -25,29 +25,14 @@ modules:
       ```
     challenges:
       - id: the-pipeline
-        transfer:
-          module: summoning-jutsu
-          challenge: from-words-to-jutsu
         name: "The Pipeline"
       - id: copy-paste
-        transfer:
-          module: summoning-jutsu
-          challenge: the-clone-jutsu
         name: "Copy, Paste"
       - id: trust-the-assembly
-        transfer:
-          module: summoning-jutsu
-          challenge: the-transformation-jutsu
         name: "Trust the Assembly"
       - id: machine-code
-        transfer:
-          module: summoning-jutsu
-          challenge: the-sealing-jutsu
         name: "Machine Code"
       - id: missing-pieces
-        transfer:
-          module: summoning-jutsu
-          challenge: the-binding-jutsu
         name: "Missing Pieces"
   - id: size-matters
     name: "Size Matters"
