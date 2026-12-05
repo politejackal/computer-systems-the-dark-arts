@@ -7,7 +7,7 @@ description: |
 
   Before you start, finish Computing 101 and Dealing with Data in Playing With Programs.
 modules:
-  - id: summoning-jutsu
+  - id: compilation
     name: "Compilation"
     description: |
       This module teaches you exactly what your C file goes through when you compile it, step by step, from the code you write to the program you run.
@@ -24,15 +24,30 @@ modules:
       }
       ```
     challenges:
-      - id: from-words-to-jutsu
+      - id: the-pipeline
+        transfer:
+          module: summoning-jutsu
+          challenge: from-words-to-jutsu
         name: "The Pipeline"
-      - id: the-clone-jutsu
+      - id: copy-paste
+        transfer:
+          module: summoning-jutsu
+          challenge: the-clone-jutsu
         name: "Copy, Paste"
-      - id: the-transformation-jutsu
+      - id: trust-the-assembly
+        transfer:
+          module: summoning-jutsu
+          challenge: the-transformation-jutsu
         name: "Trust the Assembly"
-      - id: the-sealing-jutsu
+      - id: machine-code
+        transfer:
+          module: summoning-jutsu
+          challenge: the-sealing-jutsu
         name: "Machine Code"
-      - id: the-binding-jutsu
+      - id: missing-pieces
+        transfer:
+          module: summoning-jutsu
+          challenge: the-binding-jutsu
         name: "Missing Pieces"
   - id: size-matters
     name: "Size Matters"
