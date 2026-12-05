@@ -31,7 +31,7 @@ Hello!
 
 It prints `Hello!`. The pipeline is complete!
 
-## Seal the pact!
+## Put the pieces together!
 
 Link your `hello.o` into the executable `hello` yourself, then hand it to the challenge:
 
