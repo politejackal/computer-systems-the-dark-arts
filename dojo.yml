@@ -37,7 +37,7 @@ modules:
   - id: size-matters
     name: "Size Matters"
     challenges:
-      - id: how-big-is-it
+      - id: the-weighing-machine
         name: "The Weighing Machine"
-      - id: limits
+      - id: know-your-limits
         name: "Know Your Limits"
