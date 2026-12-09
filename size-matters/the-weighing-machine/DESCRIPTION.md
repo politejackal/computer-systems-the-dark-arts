@@ -70,3 +70,7 @@ You already know these sizes from assembly. A byte is 8 bits, a word is 2 bytes,
 | word | 2 | `short` |
 | dword | 4 | `int` |
 | qword | 8 | `long`, `long long`, pointers, `size_t` |
+
+## Weigh it!
+
+Run `/challenge/run`. It will show you some C variables, one at a time, and ask how many bytes each one weighs on x86-64 Linux. Weigh them all, and the flag is yours!

@@ -1,0 +1,65 @@
+#!/usr/bin/exec-suid -- /usr/bin/python3 -I
+
+import random
+import signal
+import sys
+
+signal.signal(signal.SIGINT, lambda *_: sys.exit(print()))
+
+TYPES = [
+    ("char", 1),
+    ("signed char", 1),
+    ("unsigned char", 1),
+    ("short", 2),
+    ("unsigned short", 2),
+    ("int", 4),
+    ("unsigned int", 4),
+    ("long", 8),
+    ("unsigned long", 8),
+    ("unsigned long long", 8),
+]
+
+POINTERS = ["int *", "short *", "long *", "unsigned char *", "size_t *"]
+
+NAMES = ["port", "flags", "total", "len", "id", "key", "slot", "mask", "offset", "score", "level", "age"]
+
+
+def read(prompt):
+    try:
+        return input(prompt).strip().lower()
+    except EOFError:
+        sys.exit(1)
+
+
+def declare(ctype, name):
+    if ctype.endswith("*"):
+        return f"{ctype}{name};"
+    return f"{ctype} {name};"
+
+
+def ask(lines, prompt, size):
+    for line in lines:
+        print(f"    {line}")
+    while True:
+        answer = read(prompt).removesuffix("bytes").removesuffix("byte").strip()
+        if answer.isdigit() and int(answer) == size:
+            print()
+            return
+        print("Wrong. Try again.")
+
+
+rounds = random.sample(TYPES, 4) + [(random.choice(POINTERS), 8), ("size_t", 8)]
+random.shuffle(rounds)
+names = random.sample(NAMES, len(rounds))
+with_sizeof = set(random.sample(range(len(rounds)), 2))
+
+print("Put each one on the weighing machine!")
+print()
+
+for i, ((ctype, size), name) in enumerate(zip(rounds, names)):
+    if i in with_sizeof:
+        ask([declare(ctype, name), f"sizeof({name})"], "What does sizeof give? ", size)
+    else:
+        ask([declare(ctype, name)], "How many bytes does it weigh? ", size)
+
+print(open("/flag").read().strip())
