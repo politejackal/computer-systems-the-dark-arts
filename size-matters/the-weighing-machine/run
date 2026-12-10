@@ -1,6 +1,7 @@
 #!/usr/bin/exec-suid -- /usr/bin/python3 -I
 
 import random
+import re
 import signal
 import sys
 
@@ -41,7 +42,7 @@ def ask(lines, prompt, size):
     for line in lines:
         print(f"    {line}")
     while True:
-        answer = read(prompt).removesuffix("bytes").removesuffix("byte").strip()
+        answer = re.sub(r"\s*bytes?$", "", read(prompt))
         if answer.isdigit() and int(answer) == size:
             print()
             return
