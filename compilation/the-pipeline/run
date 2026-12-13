@@ -1,36 +1,28 @@
 #!/usr/bin/exec-suid -- /usr/bin/python3 -I
 
-import hashlib
 import os
-import random
 import re
 import signal
 import stat
 import struct
-import subprocess
 import sys
 
 signal.signal(signal.SIGINT, lambda *_: sys.exit(print()))
-
-ACTIONS = ["hand_off", "pass_on", "relay", "send_off", "deliver", "carry_on", "forward", "dispatch"]
 
 flag = open("/flag").read().strip()
 
 uid = os.getuid()
 os.setresuid(uid, uid, uid)
 
-rng = random.Random(int.from_bytes(hashlib.sha256(flag.encode()).digest(), "big"))
-name = "".join(rng.choice("bcdfghjkmnpqrstvwxz") for _ in range(2)) + "_" + rng.choice(ACTIONS)
-a, b, c = rng.randrange(0x1000, 0x10000), rng.randrange(3, 10), rng.randrange(0x10, 0x100)
-expression = f"({a:#x} * {b} + {c:#x})"
-value = a * b + c
-expected = f"baton-{value:x}"
+MESSAGE = "Hello, I am a file!"
 
 SOURCE = f"""#include <stdio.h>
-#define SECRET {expression}
 
-void {name}(void) {{ printf("baton-%x\\n", SECRET); }}
-int main(void) {{ {name}(); return 0; }}
+int main(void)
+{{
+    printf("{MESSAGE}\\n");
+    return 0;
+}}
 """
 
 
@@ -101,70 +93,51 @@ def check_object(data, path):
                     relocated.add(names[info >> 32])
     except (StopIteration, struct.error, ValueError, IndexError, ZeroDivisionError):
         fail(f"{path} is broken.")
-    if name not in names:
-        fail(f"{path} has no {name} in its symbol table. Is it really from secret.c?")
+    if "main" not in names or MESSAGE.encode() not in data:
+        fail(f"{path} doesn't have main and its message. Is it really from file.c?")
     if not relocated & {"puts", "printf"}:
-        fail(f"{path} has no blank left for printf. Is it really from secret.c?")
+        fail(f"{path} has no blank left for printf. Is it really from file.c?")
 
 
 if len(sys.argv) == 1:
     try:
-        with open("secret.c", "w") as file:
+        with open("file.c", "w") as file:
             file.write(SOURCE)
     except OSError:
-        fail(f"I can't write secret.c in {os.getcwd()}. Go to your home directory and try again.")
-    print(f"Your secret.c is saved in {os.getcwd()}.")
+        fail(f"I can't write file.c in {os.getcwd()}. Go to your home directory and try again.")
+    print(f"Your file.c is saved in {os.getcwd()}.")
     print()
     print("Take it through the whole pipeline yourself, then hand me every file it goes through:")
     print()
-    print(f"    {sys.argv[0]} secret.i secret.s secret.o secret")
+    print(f"    {sys.argv[0]} file.i file.s file.o file")
     sys.exit(0)
 
 if len(sys.argv) != 5:
-    fail(f"Usage: {sys.argv[0]} <secret.i> <secret.s> <secret.o> <secret>")
+    fail(f"Usage: {sys.argv[0]} <file.i> <file.s> <file.o> <file>")
 
 i_path, s_path, o_path, exe_path = sys.argv[1:]
 
 preprocessed = text(load(i_path, "the preprocessed file"), i_path)
 if re.search(r"^\s*#\s*(include|define)\b", preprocessed, re.M):
     fail(f"{i_path} still has #include or #define lines. Did the preprocessor run?")
-if re.search(r"\bSECRET\b", preprocessed) or re.sub(r"\s", "", expression) not in re.sub(r"\s", "", preprocessed):
-    fail(f"SECRET isn't replaced by {expression} in {i_path}. Is it really from secret.c?")
-if not re.search(r"\bextern\s+int\s+printf\s*\(", preprocessed) or name not in preprocessed:
-    fail(f"{i_path} is missing what stdio.h and secret.c paste in. Did the preprocessor run on secret.c?")
+if not re.search(r"\bextern\s+int\s+printf\s*\(", preprocessed) or MESSAGE not in preprocessed:
+    fail(f"{i_path} is missing what stdio.h and file.c paste in. Did the preprocessor run on file.c?")
 print(f"{i_path}: preprocessed. Good!")
 
 assembly = text(load(s_path, "the assembly"), s_path)
-main = re.search(r"^main:(.*?)^\s*\.cfi_endproc", assembly, re.M | re.S)
-if not re.search(rf"^{name}:", assembly, re.M) or not main:
-    fail(f"{s_path} doesn't have the assembly of {name} and main. Did the compiler run?")
-if not re.search(rf"^\s*call\s+{name}\b", main.group(1), re.M):
-    fail(f"main doesn't call {name} in {s_path}. Is it really from secret.c?")
-if not re.search(rf"\b{value}\b", assembly):
-    fail(f"{s_path} doesn't have the value of SECRET in it. Is it really from secret.c?")
+if not re.search(r"^main:", assembly, re.M) or MESSAGE not in assembly:
+    fail(f"{s_path} doesn't have the assembly of main and its message. Did the compiler run on file.c?")
 print(f"{s_path}: compiled. Good!")
 
 check_object(load(o_path, "the object file"), o_path)
 print(f"{o_path}: assembled. Good!")
 
-if elf_type(load(exe_path, "the executable"), exe_path) not in (2, 3):
+executable = load(exe_path, "the executable")
+if elf_type(executable, exe_path) not in (2, 3):
     fail(f"{exe_path} is not an executable. Did you link it?")
-try:
-    result = subprocess.run(
-        [os.path.realpath(exe_path)],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        env={"PATH": "/usr/bin:/bin"},
-        timeout=5,
-    )
-except subprocess.TimeoutExpired:
-    fail(f"{exe_path} took too long.")
-except OSError:
-    fail(f"I can't run {exe_path}.")
-if result.stdout.decode(errors="replace").strip() != expected:
-    fail(f"{exe_path} doesn't print the right baton. Did you link it from your own secret.o?")
-print(f"{exe_path}: linked, and it prints {expected}. Good!")
+if MESSAGE.encode() not in executable:
+    fail(f"{exe_path} doesn't have the message of file.c. Did you link it from your file.o?")
+print(f"{exe_path}: linked. Good!")
 print()
 
 print(flag)
