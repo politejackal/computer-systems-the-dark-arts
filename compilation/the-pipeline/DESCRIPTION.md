@@ -37,7 +37,7 @@ Two things worth noticing:
 * The files stop being readable text after step 2. `hello.c`, `hello.i` and `hello.s` are readable text, but `hello.o` and `hello` are binary.
 * `hello.i` is huge. Our `hello.c` has 7 lines, but `hello.i` has about 820 lines, because `#include <stdio.h>` pasted in a whole file. This is what we will discuss in the next challenge!
 
-**Now the challenge:** When you run `/challenge/run`, you will be given a C file, `secret.c`. Do your thing, and give all the stages of the file in such a way:
+**Now the challenge:** When you run `/challenge/run`, you will be given a C file, `secret.c`. Do your thing, and give all the stages the file undergoes, like this:
 
 ```
 hacker@dojo:~$ /challenge/run secret.i secret.s secret.o secret
