@@ -113,9 +113,8 @@ if len(sys.argv) == 1:
             file.write(SOURCE)
     except OSError:
         fail(f"I can't write secret.c in {os.getcwd()}. Go to your home directory and try again.")
-    print(f"Here is your secret.c, saved in {os.getcwd()}:")
+    print(f"Your secret.c is saved in {os.getcwd()}.")
     print()
-    print(SOURCE)
     print("Take it through the whole pipeline yourself, then hand me every file it goes through:")
     print()
     print(f"    {sys.argv[0]} secret.i secret.s secret.o secret")
