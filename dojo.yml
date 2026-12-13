@@ -34,10 +34,3 @@ modules:
         name: "Machine Code"
       - id: missing-pieces
         name: "Missing Pieces"
-  - id: size-matters
-    name: "Size Matters"
-    challenges:
-      - id: the-weighing-machine
-        name: "The Weighing Machine"
-      - id: know-your-limits
-        name: "Know Your Limits"
