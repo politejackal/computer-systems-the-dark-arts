@@ -1,27 +1,171 @@
 #!/usr/bin/exec-suid -- /usr/bin/python3 -I
 
+import hashlib
+import os
+import random
+import re
 import signal
+import stat
+import struct
+import subprocess
 import sys
 
 signal.signal(signal.SIGINT, lambda *_: sys.exit(print()))
 
-QUESTIONS = [
-    ("Which file does the preprocessor produce from hello.c? ", ["hello.i"]),
-    ("Which file contains the assembly code? ", ["hello.s"]),
-    ("Which program turns hello.s into hello.o? ", ["as", "assembler", "the assembler"]),
-    ("Which is the first file in the pipeline that is not readable text? ", ["hello.o"]),
-]
+ACTIONS = ["hand_off", "pass_on", "relay", "send_off", "deliver", "carry_on", "forward", "dispatch"]
+
+flag = open("/flag").read().strip()
+
+uid = os.getuid()
+os.setresuid(uid, uid, uid)
+
+rng = random.Random(int.from_bytes(hashlib.sha256(flag.encode()).digest(), "big"))
+name = "".join(rng.choice("bcdfghjkmnpqrstvwxz") for _ in range(2)) + "_" + rng.choice(ACTIONS)
+a, b, c = rng.randrange(0x1000, 0x10000), rng.randrange(3, 10), rng.randrange(0x10, 0x100)
+expression = f"({a:#x} * {b} + {c:#x})"
+value = a * b + c
+expected = f"baton-{value:x}"
+
+SOURCE = f"""#include <stdio.h>
+#define SECRET {expression}
+
+void {name}(void) {{ printf("baton-%x\\n", SECRET); }}
+int main(void) {{ {name}(); return 0; }}
+"""
 
 
-def read(prompt):
+def fail(message):
+    print(message)
+    sys.exit(1)
+
+
+def load(path, what):
     try:
-        return input(prompt).strip().lower()
-    except EOFError:
-        sys.exit(1)
+        info = os.stat(path)
+    except OSError:
+        fail(f"Can't find {path}.")
+    if not stat.S_ISREG(info.st_mode):
+        fail(f"{path} is not a regular file.")
+    if info.st_size > 10 * 1024 * 1024:
+        fail(f"{path} is way too big to be {what}.")
+    try:
+        return open(path, "rb").read()
+    except OSError:
+        fail(f"You can't read {path}.")
 
 
-for prompt, answers in QUESTIONS:
-    while read(prompt) not in answers:
-        print("Wrong. Try again.")
+def text(data, path):
+    if b"\x00" in data:
+        fail(f"{path} isn't text.")
+    return data.decode(errors="replace")
 
-print(open("/flag").read().strip())
+
+def elf_type(data, path):
+    if data[:4] != b"\x7fELF":
+        fail(f"{path} is not an ELF file.")
+    if data[4] != 2 or data[5] != 1 or data[0x12:0x14] != b"\x3e\x00":
+        fail(f"{path} is not an x86-64 ELF file.")
+    return struct.unpack_from("<H", data, 0x10)[0]
+
+
+def sections(data):
+    shoff, = struct.unpack_from("<Q", data, 0x28)
+    shentsize, shnum = struct.unpack_from("<HH", data, 0x3A)
+    for i in range(shnum):
+        yield struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * shentsize)
+
+
+def symbols(data, all_sections, index):
+    _, _, _, _, offset, size, link, _, _, entsize = all_sections[index]
+    strtab = all_sections[link]
+    names = []
+    for i in range(size // entsize):
+        name_offset, = struct.unpack_from("<I", data, offset + i * entsize)
+        start = strtab[4] + name_offset
+        names.append(data[start:data.index(b"\x00", start)].decode(errors="replace"))
+    return names
+
+
+def check_object(data, path):
+    if elf_type(data, path) != 1:
+        fail(f"{path} is not an object file. Did you stop right after the assembler?")
+    try:
+        all_sections = list(sections(data))
+        symtab = next(i for i, s in enumerate(all_sections) if s[1] == 2)
+        names = symbols(data, all_sections, symtab)
+        relocated = set()
+        for s in all_sections:
+            if s[1] == 4 and s[6] == symtab:
+                for i in range(s[5] // s[9]):
+                    info, = struct.unpack_from("<Q", data, s[4] + 8 + i * s[9])
+                    relocated.add(names[info >> 32])
+    except (StopIteration, struct.error, ValueError, IndexError, ZeroDivisionError):
+        fail(f"{path} is broken.")
+    if name not in names:
+        fail(f"{path} has no {name} in its symbol table. Is it really from secret.c?")
+    if not relocated & {"puts", "printf"}:
+        fail(f"{path} has no blank left for printf. Is it really from secret.c?")
+
+
+if len(sys.argv) == 1:
+    try:
+        with open("secret.c", "w") as file:
+            file.write(SOURCE)
+    except OSError:
+        fail(f"I can't write secret.c in {os.getcwd()}. Go to your home directory and try again.")
+    print(f"Here is your secret.c, saved in {os.getcwd()}:")
+    print()
+    print(SOURCE)
+    print("Take it through the whole pipeline yourself, then hand me every file it goes through:")
+    print()
+    print(f"    {sys.argv[0]} secret.i secret.s secret.o secret")
+    sys.exit(0)
+
+if len(sys.argv) != 5:
+    fail(f"Usage: {sys.argv[0]} <secret.i> <secret.s> <secret.o> <secret>")
+
+i_path, s_path, o_path, exe_path = sys.argv[1:]
+
+preprocessed = text(load(i_path, "the preprocessed file"), i_path)
+if re.search(r"^\s*#\s*(include|define)\b", preprocessed, re.M):
+    fail(f"{i_path} still has #include or #define lines. Did the preprocessor run?")
+if re.search(r"\bSECRET\b", preprocessed) or re.sub(r"\s", "", expression) not in re.sub(r"\s", "", preprocessed):
+    fail(f"SECRET isn't replaced by {expression} in {i_path}. Is it really from secret.c?")
+if not re.search(r"\bextern\s+int\s+printf\s*\(", preprocessed) or name not in preprocessed:
+    fail(f"{i_path} is missing what stdio.h and secret.c paste in. Did the preprocessor run on secret.c?")
+print(f"{i_path}: preprocessed. Good!")
+
+assembly = text(load(s_path, "the assembly"), s_path)
+main = re.search(r"^main:(.*?)^\s*\.cfi_endproc", assembly, re.M | re.S)
+if not re.search(rf"^{name}:", assembly, re.M) or not main:
+    fail(f"{s_path} doesn't have the assembly of {name} and main. Did the compiler run?")
+if not re.search(rf"^\s*call\s+{name}\b", main.group(1), re.M):
+    fail(f"main doesn't call {name} in {s_path}. Is it really from secret.c?")
+if not re.search(rf"\b{value}\b", assembly):
+    fail(f"{s_path} doesn't have the value of SECRET in it. Is it really from secret.c?")
+print(f"{s_path}: compiled. Good!")
+
+check_object(load(o_path, "the object file"), o_path)
+print(f"{o_path}: assembled. Good!")
+
+if elf_type(load(exe_path, "the executable"), exe_path) not in (2, 3):
+    fail(f"{exe_path} is not an executable. Did you link it?")
+try:
+    result = subprocess.run(
+        [os.path.realpath(exe_path)],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        env={"PATH": "/usr/bin:/bin"},
+        timeout=5,
+    )
+except subprocess.TimeoutExpired:
+    fail(f"{exe_path} took too long.")
+except OSError:
+    fail(f"I can't run {exe_path}.")
+if result.stdout.decode(errors="replace").strip() != expected:
+    fail(f"{exe_path} doesn't print the right baton. Did you link it from your own secret.o?")
+print(f"{exe_path}: linked, and it prints {expected}. Good!")
+print()
+
+print(flag)
