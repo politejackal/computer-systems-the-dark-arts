@@ -1,4 +1,4 @@
-When you run `gcc hello.c -o hello` or `make hello`, under the hood, 4 separate programs run one after another, secretly (or not really a secret lol).
+When you run `gcc hello.c -o hello` or `make hello`, under the hood, 4 separate programs run one after another, secretly. Or not really a secret lol.
 
 The pipeline is as follows:
 
@@ -6,9 +6,9 @@ The pipeline is as follows:
 hello.c → [preprocessor] → hello.i → [compiler] → hello.s → [assembler] → hello.o → [linker] → hello
 ```
 
-* **Step 1: Preprocessing.** The preprocessor (`cpp`) takes `hello.c` and gives `hello.i`. The output is the same code, just with the `#include` files pasted in.
-* **Step 2: Compilation.** The compiler (`cc1`) takes `hello.i` and gives `hello.s`. This converts the code into assembly code, yes, the assembly! It contains assembly instructions, but it's still text you can read.
-* **Step 3: Assembly.** The assembler (`as`) takes `hello.s` and gives `hello.o`. This gives us machine code, inside a file called an object file. This is no longer text, it's bytes meant for the CPU.
+* **Step 1: Preprocessing.** The preprocessor (`cpp`) takes `hello.c` and gives `hello.i`. The output is the same code, just with the `#include` files pasted in your code!
+* **Step 2: Compilation.** The compiler (`cc1`) takes `hello.i` and gives `hello.s`. This converts the code into assembly code, yes, the assembly! It contains assembly instructions, and it's still text you can read.
+* **Step 3: Assembly.** The assembler (`as`) takes `hello.s` and gives `hello.o`. This gives us machine code, inside a file called an object file. This is no longer text, it's bytes meant for the CPU!
 * **Step 4: Linking.** The linker (`ld`) takes `hello.o` plus some libraries and gives `hello`. This gives the final executable you run, after linking certain libraries. Don't worry about the libraries for now.
 
 ## See it happen
@@ -21,7 +21,7 @@ hacker@dojo:~$ ls
 hello  hello.c  hello.i  hello.o  hello.s
 ```
 
-We can then use the `file` command to see what each file is:
+We can then use the smart `file` command to see what each file actually is:
 
 ```
 hacker@dojo:~$ file hello.c hello.i hello.s hello.o hello
@@ -37,4 +37,4 @@ Two things worth noticing:
 * The files stop being readable text after step 2. `hello.c`, `hello.i` and `hello.s` are readable text, but `hello.o` and `hello` are binary.
 * `hello.i` is huge. Our `hello.c` has 7 lines, but `hello.i` has about 820 lines, because `#include <stdio.h>` pasted in a whole file. This is what we will discuss in the next challenge!
 
-**Now the challenge:** run `/challenge/run` and answer a few questions about the pipeline. Not sure about an answer? Compile your own `hello.c` with `-save-temps` and look at the files! If you get something wrong, don't worry, you can try again.
+**Now the challenge:** Compile your own `hello.c` with `-save-temps` and look at the files. Then run `/challenge/run` and answer a few questions about the pipeline. Easy!
