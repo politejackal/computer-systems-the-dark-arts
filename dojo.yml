@@ -3,7 +3,7 @@ name: "Computer Systems: The Dark Arts"
 award:
   emoji: 🔥
 description: |
-  **Computer Systems** takes you deep into the machine, through C and x86-64 assembly, to the dark side of computer systems.
+  **Computer Systems: The Dark Arts** takes you deep into the machine, through C and x86-64 assembly, to the secrets of computer systems.
 
   Before you start, finish Computing 101 and Dealing with Data in Playing With Programs.
 modules:
